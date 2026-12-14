@@ -1,0 +1,53 @@
+# Settings for the Green Hours Forecast pipeline.
+# Paths are relative to this file, so the pipeline runs from any folder.
+
+paths:
+  raw_dir: data/raw              # SMARD downloads, never edited by hand
+  processed_dir: data/processed  # written by the pipeline (not in Git)
+  reports_dir: reports           # tables and predictions for the report
+  figures_dir: reports/figures   # charts for the report
+  mlruns: mlruns                 # MLflow experiment log (not in Git)
+
+files:                           # how each SMARD file name starts in data/raw
+  actual_generation: Actual_generation
+  actual_consumption: Actual_consumption
+  forecast_generation: Forecasted_generation
+  forecast_consumption: Forecasted_consumption
+  prices: Day-ahead_prices
+
+timezone: Europe/Berlin
+
+# The forecast is made at 18:30 the day before. The newest actual value known
+# then for every hour of the next day is the same hour two days earlier.
+lag_hours: 48
+
+# Walk-forward evaluation: the first 12 months are only used for training,
+# then each of the next 12 months is predicted from all months before it.
+train_only_months: 12
+
+target: share_actual
+features:
+  - share_official          # grid operators' day-ahead forecast of the share
+  - share_lag48             # actual share at the same hour two days earlier
+  - official_error_lag48    # how wrong the official forecast was two days earlier
+  - hour
+  - dayofweek
+  - month
+
+gradient_boosting:          # fixed standard settings, no tuning on the test months
+  max_iter: 300
+  learning_rate: 0.05
+  random_state: 42
+
+# Charging simulation: when the vans are parked and how many hours they need
+simulation:
+  - name: overnight
+    start_hour: 18
+    end_hour: 6
+    hours_needed: 4
+  - name: midday
+    start_hour: 10
+    end_hour: 16
+    hours_needed: 3
+
+mlflow_experiment: green-hours-forecast
