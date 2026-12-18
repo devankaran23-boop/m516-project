@@ -6,7 +6,6 @@ M516 Business Project in Big Data & AI, topic *AI for Sustainability*.
 
 Every evening the project forecasts, for each hour of the next day, the share of German electricity demand covered by wind and solar power. A depot can then move its charging into the greenest hours instead of charging as soon as the vans are plugged in.
 
-**Status:** complete for the final submission (December 2026). Video demo: *[add link]*
 
 ## Results at a glance
 
